@@ -2,13 +2,6 @@ import sympy as sp
 
 
 def modelo_matematico_retangular():
-    """
-    Monta simbolicamente o modelo matemático do cômodo retangular:
-    função de altura, região de integração e a integral dupla.
-
-    Retorna um dicionário com cada peça do caminho
-    Estrutura -> Funcao -> Regiao -> Integral
-    """
     x, y = sp.symbols("x y", real=True, nonnegative=True)
     a, b, h = sp.symbols("a b h", positive=True)
 
@@ -31,14 +24,6 @@ def modelo_matematico_retangular():
 
 
 def volume_referencia(a: float, b: float, h: float) -> float:
-    """
-    Calcula o volume de referência (matemático) do cômodo retangular
-    a partir da fórmula obtida por integração simbólica.
-    Retorna:
-    float : volume de referência (V_ref), usado para
-    calcular o erro percentual do método de Monte Carlo:
-        Erro (%) = |V_est - V_ref| / V_ref * 100
-    """
     modelo = modelo_matematico_retangular()
     a_s, b_s, h_s = (modelo["variaveis"][k] for k in ("a", "b", "h"))
     volume = modelo["volume_formula"].subs({a_s: a, b_s: b, h_s: h})
@@ -46,28 +31,11 @@ def volume_referencia(a: float, b: float, h: float) -> float:
 
 
 def dentro_do_solido(ponto, a: float, b: float, h: float) -> bool:
-    """
-    Função de pertencimento (versão escalar): diz se um único ponto
-    (x, y, z) está dentro do cômodo retangular. 
-
-    Parâmetros:
-    ponto : tupla (x, y, z)
-    a, b, h : dimensões do cômodo (largura, comprimento, altura)
-    """
     x, y, z = ponto
     return (0 <= x <= a) and (0 <= y <= b) and (0 <= z <= h)
 
 
 def funcao_pertence_retangular(a: float, b: float, h: float):
-    """
-    Fábrica de função de pertencimento VETORIZADA, no formato que o
-    monte_Carlo(funcao_pertence, ...):
-
-        funcao_pertence(x, y, z) -> vetor booleano (numpy)
-
-    onde x, y, z são arrays do numpy (um valor por amostra sorteada).
-
-    """
     def regra(x, y, z):
         return (
             (x >= 0) & (x <= a)
