@@ -1,4 +1,8 @@
-# 📐 Modelagem e Volumetria Computacional
+# 📐 VoluLab 3D — Modelagem e Volumetria Computacional
+
+Aplicação web que calcula o volume de estruturas arquitetônicas de duas formas — pela **integral** (valor exato, Cálculo III) e pelo **método de Monte Carlo** (aproximação por pontos aleatórios) — e compara os dois resultados, com visualização 3D interativa.
+
+![Tela do VoluLab 3D](docs/img/app_comodo.png)
 
 ## 🏫 Informações Institucionais
 
@@ -7,278 +11,203 @@
 * **Disciplina:** Cálculo III (DIN00018)
 * **Professor:** Prof. Esp. Rodrigo Duarte de Oliveira Tolêdo
 * **Período:** 2026.2
+* **Atividade:** Aplicação do Cálculo como Ferramenta Computacional (AV2) — Mostra "Matemática em Código"
 
-### 👥 Integrantes do Grupo
+### 👥 Integrantes e frentes
 
-* **Gustavo Amaral Dias** — GitHub: [@pacmanmg](https://github.com/pacmanmg)
-* **Marcelly Yasmim Portela Trindade** — GitHub: [@EllyMarc](https://github.com/EllyMarc)
-* **Samuel Gomes Cunha** — GitHub: [@Samuel-Amadio](https://github.com/Samuel-Amadio)
-* **Maria Vitória Teixeira e Silva** — GitHub: [@maviteixeira](https://github.com/maviteixeira)
-* **Rayssa Rabelo Feitosa** — GitHub: [@rayrabelo007](https://github.com/rayrabelo007)
+| Integrante | Frente | GitHub |
+|---|---|---|
+| Gustavo Amaral Dias | Modelo matemático e integrais | [@pacmanmg](https://github.com/pacmanmg) |
+| Marcelly Yasmim Portela Trindade | Volumetria (Monte Carlo) | [@EllyMarc](https://github.com/EllyMarc) |
+| Rayssa Rabelo Feitosa | Modelagem e visualização 3D | [@rayrabelo007](https://github.com/rayrabelo007) |
+| Maria Vitória Teixeira e Silva | Interface e coordenação | [@maviteixeira](https://github.com/maviteixeira) |
+| Samuel Gomes Cunha Amádio | Testes e documentação | [@Samuel-Amadio](https://github.com/Samuel-Amadio) |
 
----
-
-## 🔍 Visão Geral do Projeto
-
-Este projeto acadêmico, desenvolvido no âmbito da disciplina de **Cálculo III**, tem como tema **Modelagem e Volumetria Computacional**.
-
-A proposta consiste em aplicar conceitos de Cálculo Multivariável para desenvolver uma solução computacional capaz de representar, analisar e/ou calcular propriedades geométricas de objetos e regiões no espaço tridimensional.
-
-O projeto busca estabelecer uma relação entre os conceitos matemáticos estudados em Cálculo III e sua aplicação prática na Ciência da Computação, utilizando recursos computacionais para auxiliar na visualização e resolução de problemas relacionados à volumetria.
-
-> **Observação:** O problema específico, o modelo matemático e o escopo final da aplicação serão definidos durante a etapa de modelagem do projeto.
+📄 Artigo técnico: link em [`docs/relatorio_link`](docs/relatorio_link).
 
 ---
 
-## 🎯 Objetivo
+## 🚀 Como executar
 
-Desenvolver uma aplicação computacional baseada em conceitos de **Cálculo III**, com foco em **modelagem e volumetria**, possibilitando a aplicação prática de integrais múltiplas e outros conceitos relacionados ao estudo de regiões e objetos tridimensionais.
+Requisitos: Python 3.10 ou superior.
 
-### Objetivos Específicos
+```bash
+# 1. Clonar o repositório
+git clone https://github.com/maviteixeira/calculo_3_trabalho.git
+cd calculo_3_trabalho
 
-* Aplicar conceitos de Cálculo III na modelagem de problemas tridimensionais;
-* Utilizar integrais duplas e/ou triplas na determinação de volumes;
-* Explorar mudanças de variáveis e o conceito de Jacobiano, quando aplicável;
-* Desenvolver uma representação computacional dos modelos estudados;
-* Permitir a visualização dos resultados obtidos;
-* Relacionar a fundamentação matemática com uma aplicação prática em Ciência da Computação;
-* Documentar o desenvolvimento matemático e computacional do projeto.
+# 2. Criar e ativar o ambiente virtual
+python -m venv venv
+source venv/bin/activate        # Linux/macOS
+venv\Scripts\activate           # Windows
 
----
+# 3. Instalar as dependências
+pip install -r requirements.txt
 
-## 📐 Conceitos de Cálculo Aplicados
+# 4. Abrir a aplicação no navegador
+streamlit run src/main.py
+```
 
-### 1. Modelagem Matemática
+O navegador abre em `http://localhost:8501`.
 
-Nesta etapa será definida a região, superfície ou objeto tridimensional que será utilizado como problema de estudo.
+### Como usar a aplicação
 
-Serão apresentadas as funções, limites de integração e demais elementos matemáticos necessários para representar o problema.
+1. Na barra lateral, escolha a **estrutura**: cômodo retangular ou teto inclinado.
+2. Ajuste as **medidas** nos controles deslizantes.
+3. Escolha o **número de amostras (N)** do Monte Carlo. Com a **semente fixa** marcada, o resultado é sempre o mesmo; desmarcada, cada execução sorteia pontos novos.
+4. Compare os cartões: volume pela integral, volume estimado, erro padrão e erro percentual.
+5. Gire e dê zoom no gráfico 3D: pontos **laranja** caíram dentro da estrutura, **cinza** ficaram fora.
+6. Abra **"Como o volume exato é calculado"** para ver a integral com os valores atuais e **"Convergência"** para ver o erro diminuir quando N aumenta.
 
-> **A definir durante a etapa de modelagem.**
+### Exemplo de uso sem interface
 
-### 2. Integrais Duplas
+```bash
+python exemplos/exemplo_uso.py
+```
 
-Serão utilizadas integrais duplas para representar e calcular propriedades de regiões bidimensionais e/ou superfícies, conforme o problema escolhido.
+```python
+from calculus import estimar_volume, calcular_erro_percentual
+from model import TetoInclinado
 
-[
-\iint_D f(x,y),dA
-]
+galpao = TetoInclinado(largura=4, comprimento=5, altura_min=2, altura_max=4)
+print(galpao.volume_analitico())                 # 60.0 m³ (integral)
 
-A aplicação específica da integral será definida de acordo com o modelo desenvolvido pelo grupo.
+r = estimar_volume(galpao, n_amostras=50_000, semente=42)
+print(r.volume_estimado, r.erro_padrao)          # 60.16 m³ ± 0.155 m³
+print(calcular_erro_percentual(r.volume_estimado, 60.0))   # 0.26 %
+```
 
-### 3. Integrais Triplas
+### Testes
 
-Quando aplicável ao problema escolhido, serão utilizadas integrais triplas para determinar o volume ou outras propriedades de uma região tridimensional:
-
-[
-\iiint_E f(x,y,z),dV
-]
-
-Para o cálculo de volume, poderá ser utilizada a forma:
-
-[
-V = \iiint_E 1,dV
-]
-
-### 4. Mudança de Variáveis e Jacobiano
-
-Caso seja necessária uma mudança de sistema de coordenadas, será utilizado o conceito de **Jacobiano** para realizar a transformação da integral.
-
-[
-dV = |J|,du,dv,dw
-]
-
-A escolha do sistema de coordenadas e da transformação utilizada será definida durante o desenvolvimento do modelo.
-
-### 5. Modelagem Computacional
-
-Os modelos matemáticos serão traduzidos para uma solução computacional, permitindo a realização dos cálculos e, quando aplicável, a visualização gráfica das regiões e objetos analisados.
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
 
 ---
 
-## 🛠️ Tecnologias e Dependências
+## 📐 Conceitos de Cálculo aplicados
 
-> **As tecnologias definitivas serão definidas durante a etapa de desenvolvimento.**
+### Volume como integral (Cálculo III)
 
-Possível stack inicial:
+O volume de uma região sólida $E$ é a integral tripla $V = \iiint_E dV$. Quando o sólido fica entre o piso e uma superfície $z = f(x, y)$ sobre uma base $D$, ele é a integral dupla $V = \iint_D f(x,y)\,dA$ — a extensão para duas variáveis da integral definida de Cálculo I e II, vista como soma de fatias.
 
-* **Linguagem:** Python
-* **Cálculo Numérico:** NumPy
-* **Visualização:** Matplotlib
-* **Visualização 3D:** Matplotlib 3D e/ou biblioteca a ser definida
-* **Controle de versão:** Git e GitHub
+**Cômodo retangular** — região $E = [0, L] \times [0, C] \times [0, H]$. Como os limites são constantes, o Teorema de Fubini permite integrar uma variável por vez:
+
+$$V = \int_0^H \int_0^C \int_0^L dx\,dy\,dz = L \cdot C \cdot H$$
+
+Exemplo: $5 \times 8 \times 3 = 120\ \text{m}^3$.
+
+**Teto inclinado (galpão monoágua)** — a altura do teto varia linearmente de $h_1$ (em $x = 0$) a $h_2$ (em $x = L$): $f(x,y) = h_1 + \frac{h_2 - h_1}{L}x$.
+
+$$V = \int_0^C \int_0^L \left(h_1 + \frac{h_2 - h_1}{L}x\right)dx\,dy = L \cdot C \cdot \frac{h_1 + h_2}{2}$$
+
+Exemplo: $L = 4$, $C = 5$, $h_1 = 2$, $h_2 = 4$ → $V = 60\ \text{m}^3$.
+
+### Método de Monte Carlo
+
+1. Coloca-se o sólido dentro de uma **caixa delimitadora** de volume conhecido.
+2. Sorteiam-se $N$ pontos uniformemente na caixa.
+3. A **função de pertencimento** testa as desigualdades do modelo e diz quais pontos caíram dentro.
+4. O volume é estimado pela proporção de acertos:
+
+$$V \approx V_{\text{caixa}} \cdot \frac{N_{\text{dentro}}}{N}$$
+
+Cada ponto é um ensaio de Bernoulli com probabilidade $p = V / V_{\text{caixa}}$, então o **erro padrão** da estimativa é
+
+$$\sigma_V = V_{\text{caixa}} \sqrt{\frac{\hat p\,(1 - \hat p)}{N}}$$
+
+que diminui na proporção de $1/\sqrt{N}$ (Lei dos Grandes Números). A comparação com o valor exato é feita pelo **erro percentual** $|V_{\text{est}} - V| / V \times 100$.
+
+> **Caixa delimitadora do cômodo:** o cômodo retangular coincide com a sua menor caixa. Se ela fosse usada, 100% dos pontos cairiam dentro e o erro seria sempre zero, sem mostrar nada do método. Por isso a caixa do cômodo tem 20% de folga em cada dimensão. No teto inclinado, a menor caixa (altura até $h_2$) já deixa pontos de fora.
 
 ---
 
-## 📂 Estrutura do Repositório
-
-A estrutura inicial do projeto será organizada da seguinte forma:
+## 🗂️ Estrutura do repositório
 
 ```text
 ├── src/
-│   ├── main.py
-│   ├── calculus.py
-│   ├── model.py
-│   └── visualization.py
-│
+│   ├── main.py            # Interface Streamlit (ponto de entrada)
+│   ├── calculus.py        # Volumes analíticos, Monte Carlo, erro padrão e erro percentual
+│   ├── model.py           # Contrato Solido, ComodoRetangular, TetoInclinado e catálogo ESTRUTURAS
+│   └── visualization.py   # Gráfico 3D (malha + pontos) com Plotly
+├── tests/                 # Testes automatizados (pytest)
+├── exemplos/
+│   └── exemplo_uso.py     # Uso dos módulos sem a interface
 ├── docs/
-│   └──
-│
-├── tests/
-│   └──
-│
-├── README.md
+│   ├── img/               # Capturas de tela
+│   └── relatorio_link     # Link do artigo técnico
 ├── requirements.txt
-└── .gitignore
+└── requirements-dev.txt
 ```
 
-### Descrição inicial
-
-* `src/` — Código-fonte da aplicação;
-* `main.py` — Ponto de entrada do programa;
-* `calculus.py` — Implementação dos cálculos matemáticos;
-* `model.py` — Definição do modelo matemático e/ou geométrico;
-* `visualization.py` — Recursos de visualização gráfica e tridimensional;
-* `docs/` — Documentação e materiais complementares;
-* `tests/` — Testes da aplicação;
-* `requirements.txt` — Dependências do projeto;
-* `README.md` — Documentação principal do projeto.
-
-> A estrutura poderá ser modificada conforme o escopo da aplicação for definido.
-
----
-
-## 🚀 Como Executar o Projeto
-
-> **Esta seção será atualizada após a implementação do protótipo.**
-
-### 1. Clonar o Repositório
-
-```bash
-git clone https://github.com/[organização-ou-usuario]/[nome-do-repositorio].git
-cd [nome-do-repositorio]
-```
-
-### 2. Criar o Ambiente Virtual
-
-```bash
-python -m venv venv
-```
-
-No Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-No Linux/macOS:
-
-```bash
-source venv/bin/activate
-```
-
-### 3. Instalar as Dependências
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Executar a Aplicação
-
-```bash
-python src/main.py
-```
-
----
-
-## 📊 Funcionamento da Aplicação
-
-> **Seção a ser desenvolvida após a definição do problema e implementação do protótipo.**
-
-A aplicação deverá receber os parâmetros necessários para representar o modelo matemático definido pelo grupo e realizar os cálculos relacionados à volumetria.
-
-Dependendo do escopo final, o sistema poderá apresentar:
-
-* representação da região ou objeto tridimensional;
-* limites de integração;
-* cálculo do volume;
-* representação gráfica;
-* comparação entre resultado analítico e computacional;
-* resultados numéricos;
-* outros parâmetros definidos durante o desenvolvimento.
+**Como adicionar uma estrutura nova:** criar uma classe em `src/model.py` que herde de `Solido` (volume analítico, função de pertencimento, caixa delimitadora, malha e integral em LaTeX) e registrá-la em `ESTRUTURAS`. A interface, o Monte Carlo e o gráfico passam a funcionar com ela sem outras mudanças.
 
 ---
 
 ## 📈 Resultados
 
-> **Seção reservada para os resultados obtidos durante a implementação.**
+Semente fixa 42. Valores gerados por `python exemplos/exemplo_uso.py`.
 
-Nesta seção serão apresentados os resultados dos cálculos realizados pela aplicação, acompanhados de gráficos, representações tridimensionais, tabelas e/ou comparações que sejam relevantes para a análise do modelo.
+**Teto inclinado** (4 × 5 m, altura de 2 a 4 m) — volume exato 60 m³, caixa delimitadora 80 m³:
 
-### Exemplo de resultado
+| Amostras (N) | Volume estimado | Erro padrão | Erro percentual |
+|---:|---:|---:|---:|
+| 1.000 | 60,64 m³ | 1,084 m³ | 1,07% |
+| 10.000 | 59,68 m³ | 0,348 m³ | 0,53% |
+| 50.000 | 60,16 m³ | 0,155 m³ | 0,26% |
+| 100.000 | 60,02 m³ | 0,110 m³ | 0,03% |
 
-> Esta seção será preenchida após a definição do modelo matemático e execução dos primeiros testes.
+**Cômodo retangular** (5 × 8 × 3 m) — volume exato 120 m³, caixa delimitadora 207,36 m³:
+
+| Amostras (N) | Volume estimado | Erro padrão | Erro percentual |
+|---:|---:|---:|---:|
+| 1.000 | 117,57 m³ | 3,249 m³ | 2,02% |
+| 10.000 | 120,81 m³ | 1,023 m³ | 0,67% |
+| 50.000 | 120,03 m³ | 0,458 m³ | 0,03% |
+| 100.000 | 119,74 m³ | 0,324 m³ | 0,21% |
+
+O erro padrão cai cerca de 10 vezes quando N aumenta 100 vezes, como prevê a taxa $1/\sqrt{N}$. O erro percentual de uma execução isolada oscila (é aleatório), mas fica sempre na faixa do erro padrão.
+
+| Teto inclinado | Convergência |
+|---|---|
+| ![Modelo 3D do teto inclinado](docs/img/modelo3d_teto_inclinado.png) | ![Gráfico de convergência](docs/img/convergencia.png) |
 
 ---
 
-## 🧪 Testes e Validação
+## 🧪 Testes e validação
 
-A aplicação será submetida a testes para verificar a consistência dos resultados computacionais em relação aos resultados matemáticos esperados.
+`python -m pytest` roda 21 testes, que verificam:
 
-Serão considerados, conforme aplicável:
-
-* testes com diferentes parâmetros;
-* validação dos limites de integração;
-* comparação com resultados analíticos;
-* verificação dos cálculos numéricos;
-* análise de possíveis erros e limitações;
-* testes de representação gráfica.
+* as fórmulas analíticas (120 m³ e 60 m³ nos exemplos; teto com alturas iguais = paralelepípedo);
+* o Monte Carlo num dublê de teste (`MeiaCaixa`, cubo cortado ao meio, volume 0,5 m³) com erro abaixo de 2%;
+* a reprodutibilidade com semente fixa;
+* a função de pertencimento, incluindo pontos sobre paredes, piso e teto (fronteira fechada);
+* a rejeição de medidas nulas ou negativas (`ValueError`);
+* que o volume exato fica a menos de 4 erros padrão da estimativa, nas duas estruturas.
 
 ---
 
-## 💡 Conclusão e Aprendizados
+## 🛠️ Tecnologias
 
-> **Seção a ser concluída ao final do projeto.**
+* **Python** · **NumPy** (sorteio e testes vetorizados, sem laços `for`)
+* **Plotly** (malha 3D e nuvem de pontos; no máximo 2.000 pontos desenhados para o navegador não travar)
+* **Streamlit** (interface web)
+* **pytest** (testes) · **Git e GitHub** (Issues, branches e Pull Requests)
 
-O desenvolvimento do projeto deverá permitir relacionar os conceitos de **Cálculo III** com aplicações computacionais, demonstrando como ferramentas matemáticas podem ser utilizadas na modelagem e resolução de problemas tridimensionais.
+---
 
-Serão discutidos os resultados obtidos, as dificuldades encontradas durante o desenvolvimento, as limitações da solução e os principais conhecimentos adquiridos pelo grupo.
+## 💡 Limitações e próximos passos
+
+* Hoje a aplicação tem duas estruturas: cômodo retangular e teto inclinado.
+* Próximas etapas: domo semiesférico (coordenadas esféricas e Jacobiano, $dV = \rho^2 \sin\varphi\,d\rho\,d\varphi\,d\theta$), coberturas curvas (cilíndricas e parabólicas) e combinação de sólidos.
 
 ---
 
 ## 📚 Referências
 
-As referências utilizadas durante o desenvolvimento serão adicionadas nesta seção.
-
-Entre as referências previstas no projeto de extensão estão:
-
+* ANTON, H.; BIVENS, I.; DAVIS, S. *Cálculo*. 10. ed. Porto Alegre: Bookman, 2014. v. 2.
 * GUIDORIZZI, H. L. *Um Curso de Cálculo*. Vol. 2 e 3. 5. ed. Rio de Janeiro: LTC, 2002.
+* KROESE, D. P. et al. Why the Monte Carlo method is so important today. *WIREs Computational Statistics*, v. 6, n. 6, p. 386–392, 2014.
+* STEWART, J. *Cálculo*. 8. ed. São Paulo: Cengage Learning, 2016. v. 2.
 * THOMAS, G. B. *Cálculo*. Vol. 2. 10. ed. São Paulo: Addison-Wesley, 2002.
-* STEWART, J. *Cálculo*. Vol. 2. 8. ed. São Paulo: Cengage Learning, 2016.
-
----
-
-## 📌 Status do Projeto
-
-**Em desenvolvimento — Fase 1: Concepção e Modelagem Matemática.**
-
-### Próximas etapas
-
-* [ ] Definir o problema específico de volumetria;
-* [ ] Definir o modelo matemático;
-* [ ] Definir as funções e limites de integração;
-* [ ] Definir as tecnologias;
-* [ ] Estruturar o repositório;
-* [ ] Dividir as tarefas entre os integrantes;
-* [ ] Desenvolver o protótipo inicial;
-* [ ] Realizar testes e validação;
-* [ ] Elaborar a documentação técnica;
-* [ ] Preparar a apresentação do projeto.
-
----
-
-## 📅 Cronograma
-
-O desenvolvimento seguirá o cronograma geral estabelecido para o projeto de extensão de Cálculo III.
-
-A primeira etapa envolve a definição temática, modelagem matemática e estruturação inicial do repositório GitHub. Posteriormente ocorrerão as etapas de desenvolvimento do produto, documentação, testes e apresentação pública.
