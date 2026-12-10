@@ -104,6 +104,8 @@ $$V = \int_0^C \int_0^L \left(h_1 + \frac{h_2 - h_1}{L}x\right)dx\,dy = L \cdot 
 
 Exemplo: $L = 4$, $C = 5$, $h_1 = 2$, $h_2 = 4$ → $V = 60\ \text{m}^3$.
 
+**Verificação simbólica:** `src/volume.py` monta e resolve a integral dupla do cômodo com SymPy e obtém a fórmula $a \cdot b \cdot h$. Os testes conferem que ela coincide com a fórmula usada pelo app. Para ver a integral no terminal: `python src/volume.py`.
+
 ### Método de Monte Carlo
 
 1. Coloca-se o sólido dentro de uma **caixa delimitadora** de volume conhecido.
@@ -130,6 +132,7 @@ que diminui na proporção de $1/\sqrt{N}$ (Lei dos Grandes Números). A compara
 │   ├── main.py            # Interface Streamlit (ponto de entrada)
 │   ├── calculus.py        # Volumes analíticos, Monte Carlo, erro padrão e erro percentual
 │   ├── model.py           # Contrato Solido, ComodoRetangular, TetoInclinado e catálogo ESTRUTURAS
+│   ├── volume.py          # Integral do cômodo resolvida simbolicamente com SymPy
 │   └── visualization.py   # Gráfico 3D (malha + pontos) com Plotly
 ├── tests/                 # Testes automatizados (pytest)
 ├── exemplos/
@@ -177,9 +180,9 @@ O erro padrão cai cerca de 10 vezes quando N aumenta 100 vezes, como prevê a t
 
 ## 🧪 Testes e validação
 
-`python -m pytest` roda 21 testes, que verificam:
+`python -m pytest` roda 27 testes, que verificam:
 
-* as fórmulas analíticas (120 m³ e 60 m³ nos exemplos; teto com alturas iguais = paralelepípedo);
+* as fórmulas analíticas (120 m³ e 60 m³ nos exemplos; teto com alturas iguais = paralelepípedo), incluindo a integral simbólica em SymPy;
 * o Monte Carlo num dublê de teste (`MeiaCaixa`, cubo cortado ao meio, volume 0,5 m³) com erro abaixo de 2%;
 * a reprodutibilidade com semente fixa;
 * a função de pertencimento, incluindo pontos sobre paredes, piso e teto (fronteira fechada);
@@ -190,7 +193,7 @@ O erro padrão cai cerca de 10 vezes quando N aumenta 100 vezes, como prevê a t
 
 ## 🛠️ Tecnologias
 
-* **Python** · **NumPy** (sorteio e testes vetorizados, sem laços `for`)
+* **Python** · **SymPy** (integral simbólica) · **NumPy** (sorteio e testes vetorizados, sem laços `for`)
 * **Plotly** (malha 3D e nuvem de pontos; no máximo 2.000 pontos desenhados para o navegador não travar)
 * **Streamlit** (interface web)
 * **pytest** (testes) · **Git e GitHub** (Issues, branches e Pull Requests)
