@@ -1,120 +1,112 @@
-import streamlit as st
+"""VoluLab 3D — interface Streamlit (frente da Maria Vitória).
+
+Execução (a partir da raiz do repositório):
+    streamlit run src/main.py
+
+Este arquivo só monta a tela e chama os módulos:
+- model.py: estruturas (cômodo retangular, teto inclinado);
+- calculus.py: volume analítico e Monte Carlo;
+- visualization.py: gráfico 3D.
+"""
+
 import numpy as np
 import plotly.graph_objects as go
+import streamlit as st
 
-# --- Função Monte Carlo (Gustavo & Marcelly) ---
-def monte_Carlo(funcao_pertence, x_lim, y_lim, z_lim, n_amostras=10000):
-    dx = x_lim[1] - x_lim[0]
-    dy = y_lim[1] - y_lim[0]
-    dz = z_lim[1] - z_lim[0]
+from calculus import calcular_erro_percentual, estimar_volume
+from model import ESTRUTURAS
+from visualization import figura_monte_carlo
 
-    v_caixa = dx * dy * dz
-
-    x = np.random.uniform(x_lim[0], x_lim[1], n_amostras)
-    y = np.random.uniform(y_lim[0], y_lim[1], n_amostras)
-    z = np.random.uniform(z_lim[0], z_lim[1], n_amostras)
-
-    pontos_dentro = funcao_pertence(x, y, z)
-    n_dentro = np.sum(pontos_dentro)
-
-    v_estimado = v_caixa * (n_dentro / n_amostras)
-    return v_estimado, x, y, z, pontos_dentro
-
-def calcular_erro_percentual(v_estimado, v_referencia):
-    if v_referencia == 0:
-        return 0.0
-    return (abs(v_estimado - v_referencia) / v_referencia) * 100.0
-
-# --- Frente da Rayssa (Modelagem 3D do Cômodo) ---
-def gerar_modelo_comodo(largura, comprimento, altura):
-    volume_ref = largura * comprimento * altura
-
-    x = [0, largura, largura, 0, 0, largura, largura, 0]
-    y = [0, 0, comprimento, comprimento, 0, 0, comprimento, comprimento]
-    z = [0, 0, 0, 0, altura, altura, altura, altura]
-
-    i = [7, 0, 0, 0, 4, 4, 6, 6, 4, 0, 3, 2]
-    j = [3, 4, 1, 2, 5, 6, 5, 2, 0, 1, 7, 6]
-    k = [0, 7, 5, 6, 6, 2, 1, 5, 7, 3, 4, 5]
-
-    fig = go.Figure(data=[
-        go.Mesh3d(
-            x=x, y=y, z=z,
-            i=i, j=j, k=k,
-            color='rgba(100, 150, 250, 0.4)',
-            opacity=0.5,
-            flatshading=True,
-            name='Cômodo 3D'
-        )
-    ])
-
-    fig.update_layout(
-        title=f"Modelo 3D: Cômodo Retangular (Volume Ref: {volume_ref:.2f} m³)",
-        scene=dict(
-            xaxis_title='Largura (X)',
-            yaxis_title='Comprimento (Y)',
-            zaxis_title='Altura (Z)',
-            xaxis=dict(range=[0, max(largura * 1.2, 5)]),
-            yaxis=dict(range=[0, max(comprimento * 1.2, 5)]),
-            zaxis=dict(range=[0, max(altura * 1.2, 5)]),
-        ),
-        margin=dict(l=0, r=0, b=0, t=40)
-    )
-
-    return fig, volume_ref
-
-# --- Configuração da Interface (Maria Vitória) ---
-# Usando ícones nativos do Streamlit (substituindo os emojis)
-st.set_page_config(page_title="VoluLab 3D - Cálculo III", page_icon="cube", layout="wide")
+st.set_page_config(page_title="VoluLab 3D - Cálculo III", layout="wide")
 
 st.title("VoluLab 3D: Modelagem e Volumetria Computacional")
-st.markdown("Aplicação desenvolvida para a disciplina de **Cálculo III (UNIR)**[cite: 1, 5].")
-
-# Sidebar com parâmetros
-st.sidebar.header("Parâmetros do Cômodo")
-largura = st.sidebar.slider("Largura (X)", 1.0, 10.0, 5.0, 0.5)
-comprimento = st.sidebar.slider("Comprimento (Y)", 1.0, 10.0, 8.0, 0.5)
-altura = st.sidebar.slider("Altura (Z)", 1.0, 5.0, 3.0, 0.5)
-
-st.sidebar.header("Parâmetros de Monte Carlo")
-n_amostras = st.sidebar.selectbox("Amostras Monte Carlo", [1000, 5000, 10000, 50000], index=2)
-
-# Regra de pertinência baseada nos sliders
-regra_comodo = lambda x, y, z: (x >= 0) & (x <= largura) & (y >= 0) & (y <= comprimento) & (z >= 0) & (z <= altura)
-
-# Execução dos modelos e cálculos
-figura_3d, v_real = gerar_modelo_comodo(largura, comprimento, altura)
-v_est, px, py, pz, dentro = monte_Carlo(
-    funcao_pertence=regra_comodo,
-    x_lim=(0, largura),
-    y_lim=(0, comprimento),
-    z_lim=(0, altura),
-    n_amostras=n_amostras
+st.markdown(
+    "Aplicação da disciplina de **Cálculo III (UNIR)**: calcula o volume de uma "
+    "estrutura pela **integral** (valor exato) e pelo **método de Monte Carlo** "
+    "(aproximação) e compara os dois."
 )
 
-erro = calcular_erro_percentual(v_est, v_real)
+# --- Barra lateral: parâmetros -------------------------------------------------
+st.sidebar.header("Estrutura")
+nome_estrutura = st.sidebar.selectbox("Tipo de estrutura", list(ESTRUTURAS))
+classe = ESTRUTURAS[nome_estrutura]
 
-# Exibição de Métricas na Tela
-col1, col2, col3 = st.columns(3)
-col1.metric("Volume Referência (Analítico)", f"{v_real:.2f} m³")
-col2.metric("Volume Estimado (Monte Carlo)", f"{v_est:.2f} m³")
-col3.metric("Erro Percentual", f"{erro:.3f}%", delta_color="inverse")
+valores = {}
+for campo in classe.campos:
+    valores[campo.nome] = st.sidebar.slider(
+        campo.rotulo, campo.minimo, campo.maximo, campo.padrao, campo.passo,
+        key=f"{classe.__name__}.{campo.nome}",
+    )
+
+st.sidebar.header("Monte Carlo")
+n_amostras = st.sidebar.selectbox(
+    "Amostras (N)", [1000, 5000, 10000, 50000, 100000], index=2
+)
+usar_semente = st.sidebar.checkbox("Semente fixa (resultado reprodutível)", value=True)
+semente = st.sidebar.number_input(
+    "Semente", min_value=0, value=42, step=1, disabled=not usar_semente
+)
+semente = int(semente) if usar_semente else None
+
+# --- Cálculos ------------------------------------------------------------------
+try:
+    solido = classe(**valores)
+except ValueError as erro:
+    st.error(str(erro))
+    st.stop()
+
+v_ref = solido.volume_analitico()
+resultado = estimar_volume(solido, n_amostras, semente)
+erro = calcular_erro_percentual(resultado.volume_estimado, v_ref)
+
+# --- Métricas ------------------------------------------------------------------
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Volume de referência (integral)", f"{v_ref:.2f} m³")
+col2.metric("Volume estimado (Monte Carlo)", f"{resultado.volume_estimado:.2f} m³")
+col3.metric("Erro padrão", f"± {resultado.erro_padrao:.2f} m³")
+col4.metric("Erro percentual", f"{erro:.3f}%")
+
+st.caption(
+    f"{resultado.n_dentro:,} de {resultado.n_amostras:,} pontos caíram dentro · "
+    f"volume da caixa delimitadora = {resultado.volume_caixa:.2f} m³ · "
+    f"V ≈ V_caixa × N_dentro / N"
+)
+
+with st.expander("Como o volume exato é calculado (integral)"):
+    st.latex(solido.integral_latex())
+    st.latex(r"V_{\text{MC}} \approx V_{\text{caixa}}\cdot\frac{N_{\text{dentro}}}{N}"
+             r"\qquad \text{Erro}(\%) = \frac{|V_{\text{MC}} - V|}{V}\times 100")
 
 st.markdown("---")
 
-# Adicionando os pontos de Monte Carlo no gráfico 3D
-max_plot = min(2000, n_amostras)
-idx_plot = np.random.choice(n_amostras, max_plot, replace=False)
+# --- Gráfico 3D ----------------------------------------------------------------
+figura = figura_monte_carlo(
+    solido, resultado.x, resultado.y, resultado.z, resultado.dentro
+)
+st.plotly_chart(figura, width="stretch")
 
-figura_3d.add_trace(go.Scatter3d(
-    x=px[idx_plot], y=py[idx_plot], z=pz[idx_plot],
-    mode='markers',
-    marker=dict(
-        size=2,
-        color=np.where(dentro[idx_plot], 'orange', 'lightgray'),
-        opacity=0.6
-    ),
-    name='Pontos Monte Carlo'
-))
+# --- Convergência --------------------------------------------------------------
+with st.expander("Convergência: o erro diminui quando N aumenta"):
+    ns = [1000, 5000, 10000, 50000, 100000]
+    linhas = []
+    for n in ns:
+        r = estimar_volume(solido, n, semente)
+        linhas.append({
+            "Amostras (N)": n,
+            "Volume estimado (m³)": round(r.volume_estimado, 2),
+            "Erro padrão (m³)": round(r.erro_padrao, 3),
+            "Erro percentual (%)": round(calcular_erro_percentual(r.volume_estimado, v_ref), 3),
+        })
+    st.dataframe(linhas, hide_index=True, width="stretch")
 
-st.plotly_chart(figura_3d, use_container_width=True)
+    fig_conv = go.Figure(go.Scatter(
+        x=ns, y=[l["Erro padrão (m³)"] for l in linhas],
+        mode="lines+markers", name="Erro padrão",
+    ))
+    fig_conv.update_layout(
+        xaxis_title="Amostras (N)", yaxis_title="Erro padrão (m³)",
+        xaxis_type="log", height=320,
+        xaxis=dict(tickvals=ns, ticktext=[f"{n:,}".replace(",", ".") for n in ns]), margin=dict(l=0, r=0, t=20, b=0),
+    )
+    st.plotly_chart(fig_conv, width="stretch")
+    st.caption("O erro padrão cai na proporção de 1/√N (Lei dos Grandes Números).")
